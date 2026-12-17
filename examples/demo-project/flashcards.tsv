@@ -1,0 +1,5 @@
+How do you read an API key safely in Python?	os.environ.get('WEATHER_API_KEY') — never hard-code secrets; they leak through git history.
+What does argparse generate for free?	--help text, type conversion, defaults, and input error messages.
+Standard-library way to fetch JSON over HTTP?	urllib.request.urlopen(url), then json.loads(response.read()).
+Silent wrong output vs crash — which is worse, and what prevents it?	Silent wrong output. Validate inputs at the boundary so nonsense fails loudly.
+Why catch specific exceptions (HTTPError) not bare except?	Bare except hides real bugs; specific exceptions keep failures honest and diagnosable.
