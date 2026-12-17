@@ -1,0 +1,13 @@
+# Generated transcripts and projects (user output, not source)
+tube2repo-transcript/
+*-tutorial/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
