@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{PROJECT_NAME}} — Progress</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 2rem 1rem;
+    background: #0d1117; color: #e6edf3;
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    display: flex; justify-content: center;
+  }
+  main { width: 100%; max-width: 640px; }
+  h1 { font-size: 1.5rem; margin: 0 0 .25rem; }
+  .sub { color: #8b949e; margin: 0 0 1.5rem; }
+  .bar { height: 10px; background: #21262d; border-radius: 999px; overflow: hidden; }
+  .bar > div { height: 100%; width: 0; background: #2ea043; transition: width .3s ease; }
+  .count { color: #8b949e; font-size: .9rem; margin: .5rem 0 1.5rem; }
+  ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
+  li {
+    background: #161b22; border: 1px solid #30363d; border-radius: 10px;
+    padding: .8rem 1rem; display: flex; gap: .75rem; align-items: flex-start;
+  }
+  li.done { opacity: .55; }
+  li.done .title { text-decoration: line-through; }
+  input[type="checkbox"] { width: 1.15rem; height: 1.15rem; margin-top: .15rem; accent-color: #2ea043; }
+  .title { font-weight: 600; }
+  .checkpoint { color: #8b949e; font-size: .9rem; margin-top: .15rem; }
+  a { color: #58a6ff; }
+  footer { color: #8b949e; font-size: .85rem; margin-top: 2rem; }
+</style>
+</head>
+<body>
+<main>
+  <h1>{{PROJECT_NAME}}</h1>
+  <p class="sub">Watch → Build → Break → Rebuild · <a href="{{VIDEO_URL}}">original video</a></p>
+
+  <div class="bar"><div id="fill"></div></div>
+  <p class="count" id="count"></p>
+
+  <ul id="steps">
+    <!-- Filled by scripts/scaffold_project.py from the plan. -->
+{{STEP_ITEMS}}
+  </ul>
+
+  <footer>Progress is saved in this browser only (localStorage). Generated with Tube2Repo.</footer>
+</main>
+
+<script>
+  var KEY = "tube2repo-progress:" + location.pathname;
+  var items = Array.prototype.slice.call(document.querySelectorAll("#steps li"));
+  var saved = {};
+  try { saved = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) { saved = {}; }
+
+  function render() {
+    var done = 0;
+    items.forEach(function (li) {
+      var box = li.querySelector("input[type=checkbox]");
+      box.checked = !!saved[li.dataset.id];
+      li.classList.toggle("done", box.checked);
+      if (box.checked) done++;
+    });
+    document.getElementById("fill").style.width =
+      (items.length ? (done / items.length) * 100 : 0) + "%";
+    document.getElementById("count").textContent =
+      done + " of " + items.length + " done" + (done === items.length && items.length ? " — project complete 🎉" : "");
+  }
+
+  items.forEach(function (li) {
+    li.querySelector("input[type=checkbox]").addEventListener("change", function (event) {
+      saved[li.dataset.id] = event.target.checked;
+      try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) {}
+      render();
+    });
+  });
+
+  render();
+</script>
+</body>
+</html>
