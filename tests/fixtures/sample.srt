@@ -1,0 +1,7 @@
+1
+00:00:00,000 --> 00:00:02,500
+Welcome back. Today we build a tiny CLI.
+
+2
+00:01:05,000 --> 00:01:08,000
+Now fetch the forecast &amp; print it.
