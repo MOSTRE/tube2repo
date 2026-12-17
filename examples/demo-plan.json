@@ -1,0 +1,213 @@
+{
+  "break_challenges": [
+    {
+      "concept": "Environment variables for secrets",
+      "hints": [
+        "Print the names your code looks up, then compare with `env | grep WEATHER`.",
+        "The bug is a naming mismatch, not a missing key."
+      ],
+      "setup": "Rename `WEATHER_API_KEY` to `WEATHER_KEY` in your code only (not in your shell), then run the tool.",
+      "solution": "Environment variable names are exact strings. Fix the name in one place so code and shell agree — and notice how the friendly error from Step 3 made this easy to diagnose.",
+      "symptom": "Your friendly 'missing key' error fires even though you exported the key — the code and the environment now disagree on the name.",
+      "title": "The silent key"
+    },
+    {
+      "concept": "argparse defaults and slicing",
+      "hints": [
+        "Check what `args.days` actually is by printing it.",
+        "Silent wrong output is worse than a crash: where should a sanity check live?"
+      ],
+      "setup": "Change the `--days` default from 3 to 0 and run without `--days`.",
+      "solution": "Validate inputs at the boundary: reject `--days < 1` in argparse (e.g. with a type function or an explicit check) so nonsense fails loudly instead of printing nothing.",
+      "symptom": "The tool runs 'successfully' but prints zero forecast lines — no error, no output.",
+      "title": "Off-by-one forecast"
+    },
+    {
+      "concept": "Failing loudly, cleanly",
+      "hints": [
+        "Which exception type does urllib raise for a 404?",
+        "Catch the specific exception, not bare `except:` — what real bugs would a bare except hide?"
+      ],
+      "setup": "Remove your HTTP error handling and ask for a city that does not exist, e.g. `weather.py Atlantis`.",
+      "solution": "Catch `urllib.error.HTTPError`, check `exc.code == 404`, and print the friendly message. Specific exceptions keep real bugs visible.",
+      "symptom": "A full Python traceback instead of your one-line 'Unknown city' message.",
+      "title": "The traceback leak"
+    }
+  ],
+  "concepts": [
+    {
+      "explanation": "Python's built-in CLI parser: it turns `weather.py Lisbon --days 3` into typed values and generates --help for free.",
+      "name": "argparse"
+    },
+    {
+      "explanation": "API keys live in the environment (os.environ), never in code, so they cannot leak when you share the project.",
+      "name": "Environment variables for secrets"
+    },
+    {
+      "explanation": "The standard-library HTTP client: enough for a JSON API call without installing requests.",
+      "name": "urllib.request"
+    },
+    {
+      "explanation": "A good CLI prints a clear error and exits non-zero when the city is unknown or the key is missing, instead of crashing with a traceback.",
+      "name": "Failing loudly"
+    }
+  ],
+  "creator": "Example Creator (fictional)",
+  "demo_note": "This is a **fictional example** showing Tube2Repo output, generated from [`examples/demo-plan.json`](../demo-plan.json). The tutorial, creator, and video link are made up; no real transcript was used.",
+  "estimated_time": "45 minutes",
+  "flashcards": [
+    {
+      "back": "os.environ.get('WEATHER_API_KEY') — never hard-code secrets; they leak through git history.",
+      "front": "How do you read an API key safely in Python?"
+    },
+    {
+      "back": "--help text, type conversion, defaults, and input error messages.",
+      "front": "What does argparse generate for free?"
+    },
+    {
+      "back": "urllib.request.urlopen(url), then json.loads(response.read()).",
+      "front": "Standard-library way to fetch JSON over HTTP?"
+    },
+    {
+      "back": "Silent wrong output. Validate inputs at the boundary so nonsense fails loudly.",
+      "front": "Silent wrong output vs crash — which is worse, and what prevents it?"
+    },
+    {
+      "back": "Bare except hides real bugs; specific exceptions keep failures honest and diagnosable.",
+      "front": "Why catch specific exceptions (HTTPError) not bare except?"
+    }
+  ],
+  "outcome": "a command-line tool that prints a 3-day forecast for a city",
+  "prerequisites": [
+    "Python 3.9 or newer (`python3 --version`)",
+    "A free weather API key of your own, stored in an environment variable"
+  ],
+  "quiz": [
+    {
+      "answer": "So the code can be shared and committed without leaking the secret, and each user supplies their own key. A hard-coded key ends up in git history forever.",
+      "question": "Why does the key come from an environment variable instead of a constant in weather.py?"
+    },
+    {
+      "answer": "Generated --help, type conversion, defaults, and clear error messages for bad input — the whole CLI contract in a few lines.",
+      "question": "What does argparse give you for free that hand-parsing sys.argv does not?"
+    },
+    {
+      "answer": "The off-by-one forecast (--days 0). Lesson: validate inputs at the boundary; silent wrong output is harder to catch than a crash.",
+      "question": "Your tool prints nothing and exits 0. Which break-it challenge was that, and what is the general lesson?"
+    },
+    {
+      "answer": "A bare except also swallows real bugs (typos, logic errors) and turns them into a misleading 'unknown city'. Specific exceptions keep failures honest.",
+      "question": "Why catch HTTPError specifically instead of a bare except?"
+    }
+  ],
+  "rebuild": {
+    "goal": "Rebuild the Tiny Weather CLI from memory in a fresh folder: argparse interface, environment-variable key, urllib fetch, friendly errors.",
+    "hints": [
+      "The shape is: parse args → read key → build URL → fetch → parse JSON → print lines. Write those as comments first.",
+      "argparse: `parser.add_argument('city')` and `parser.add_argument('--days', type=int, default=3)`.",
+      "Fetch: `with urllib.request.urlopen(url) as response: data = json.loads(response.read())`.",
+      "Errors: missing key and HTTP 404 both end with `raise SystemExit('clear message')`."
+    ],
+    "rules": [
+      "Close the video, the step files, and your finished starter/weather.py.",
+      "Official Python docs are allowed; your old code is not.",
+      "Open a hint only after 10 stuck minutes — and note which hint you needed.",
+      "When it works, diff your rebuild against starter/weather.py and write down every unexpected difference."
+    ]
+  },
+  "source_url": "https://www.youtube.com/watch?v=EXAMPLE",
+  "stack": "Python 3.9+, standard library only",
+  "steps": [
+    {
+      "actions": [
+        "Open `starter/weather.py` — it is a stub with TODOs, not the finished code.",
+        "Import argparse and build a parser with one positional argument, `city`, and an optional `--days` (default 3).",
+        "Add a `main()` that parses arguments and prints what it received.",
+        "Run the checkpoint command and read the generated help like a user would."
+      ],
+      "checkpoint": "`python3 starter/weather.py --help` prints usage with `city` and `--days`",
+      "checkpoint_checks": [
+        {
+          "path": "starter/weather.py",
+          "type": "file_exists"
+        },
+        {
+          "contains": "argparse",
+          "path": "starter/weather.py",
+          "type": "file_contains"
+        }
+      ],
+      "commands": [
+        "python3 starter/weather.py --help"
+      ],
+      "files": [
+        {
+          "content": "#!/usr/bin/env python3\n\"\"\"Tiny Weather CLI — your build-along starter.\n\nTODO(step 1): build the command-line interface (see steps/01).\nTODO(step 2): fetch the forecast and print one line per day.\nTODO(step 3): friendly errors with a non-zero exit code.\n\"\"\"\n\n\ndef main():\n    raise SystemExit(\"TODO: build me — start with Step 1\")\n\n\nif __name__ == \"__main__\":\n    main()\n",
+          "path": "weather.py"
+        },
+        {
+          "content": "# Copy this to .env or export it in your shell. Never commit a real key.\nWEATHER_API_KEY=your-own-key-here\n",
+          "path": ".env.example"
+        }
+      ],
+      "start_seconds": 0,
+      "summary": "Create the project, add a CLI skeleton with argparse, and prove --help works before writing any real logic.",
+      "title": "Project setup",
+      "why": "Starting with the interface forces you to decide what the tool does before how it does it. argparse also gives you --help and error messages for free, which is why the tutorial builds the skeleton first."
+    },
+    {
+      "actions": [
+        "Read `WEATHER_API_KEY` with `os.environ.get` — never hard-code a key.",
+        "Build the request URL from the city and day count, then fetch it with `urllib.request.urlopen`.",
+        "Parse the JSON response with `json.loads`.",
+        "Print one line per day: date, condition, low–high temperature."
+      ],
+      "checkpoint": "`python3 starter/weather.py Lisbon` prints 3 forecast lines",
+      "checkpoint_checks": [
+        {
+          "contains": "urllib",
+          "path": "starter/weather.py",
+          "type": "file_contains"
+        },
+        {
+          "contains": "environ",
+          "path": "starter/weather.py",
+          "type": "file_contains"
+        }
+      ],
+      "commands": [
+        "export WEATHER_API_KEY=your-own-key-here",
+        "python3 starter/weather.py Lisbon"
+      ],
+      "files": [],
+      "start_seconds": 510,
+      "summary": "Read your API key from the environment, call the weather API with urllib, and print one line per day.",
+      "title": "Fetch and print the forecast",
+      "why": "The key stays outside the code so the project is safe to share, and urllib keeps the project dependency-free: anyone with Python can run it."
+    },
+    {
+      "actions": [
+        "If the key is missing, print how to set it and exit with code 1.",
+        "Catch HTTP errors and turn a 404 into `Unknown city: <name>`.",
+        "Catch connection errors and print a one-line message instead of a traceback."
+      ],
+      "checkpoint": "Missing key or unknown city prints a clear one-line error and exits non-zero",
+      "checkpoint_checks": [
+        {
+          "type": "file_contains",
+          "path": "starter/weather.py",
+          "contains": "Unknown city"
+        }
+      ],
+      "commands": [
+        "unset WEATHER_API_KEY && python3 starter/weather.py Lisbon; echo \"exit: $?\""
+      ],
+      "files": [],
+      "start_seconds": 1020,
+      "summary": "Handle the three failure modes a real user will hit: missing key, unknown city, and no network.",
+      "title": "Friendly errors",
+      "why": "Most CLI code is error handling. A tool that explains what went wrong is the difference between a tutorial toy and something you would actually give a friend."
+    }
+  ],
+  "title": "Tiny Weather CLI"
+}
