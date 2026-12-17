@@ -1,0 +1,53 @@
+{
+  "project": "Tiny Weather CLI",
+  "checkpoints": [
+    {
+      "id": "step-1",
+      "step": 1,
+      "title": "Project setup",
+      "description": "`python3 starter/weather.py --help` prints usage with `city` and `--days`",
+      "checks": [
+        {
+          "path": "starter/weather.py",
+          "type": "file_exists"
+        },
+        {
+          "contains": "argparse",
+          "path": "starter/weather.py",
+          "type": "file_contains"
+        }
+      ]
+    },
+    {
+      "id": "step-2",
+      "step": 2,
+      "title": "Fetch and print the forecast",
+      "description": "`python3 starter/weather.py Lisbon` prints 3 forecast lines",
+      "checks": [
+        {
+          "contains": "urllib",
+          "path": "starter/weather.py",
+          "type": "file_contains"
+        },
+        {
+          "contains": "environ",
+          "path": "starter/weather.py",
+          "type": "file_contains"
+        }
+      ]
+    },
+    {
+      "id": "step-3",
+      "step": 3,
+      "title": "Friendly errors",
+      "description": "Missing key or unknown city prints a clear one-line error and exits non-zero",
+      "checks": [
+        {
+          "type": "file_contains",
+          "path": "starter/weather.py",
+          "contains": "Unknown city"
+        }
+      ]
+    }
+  ]
+}
