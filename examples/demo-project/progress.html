@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tiny Weather CLI — Progress</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 2rem 1rem;
+    background: #0d1117; color: #e6edf3;
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    display: flex; justify-content: center;
+  }
+  main { width: 100%; max-width: 640px; }
+  h1 { font-size: 1.5rem; margin: 0 0 .25rem; }
+  .sub { color: #8b949e; margin: 0 0 1.5rem; }
+  .bar { height: 10px; background: #21262d; border-radius: 999px; overflow: hidden; }
+  .bar > div { height: 100%; width: 0; background: #2ea043; transition: width .3s ease; }
+  .count { color: #8b949e; font-size: .9rem; margin: .5rem 0 1.5rem; }
+  ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
+  li {
+    background: #161b22; border: 1px solid #30363d; border-radius: 10px;
+    padding: .8rem 1rem; display: flex; gap: .75rem; align-items: flex-start;
+  }
+  li.done { opacity: .55; }
+  li.done .title { text-decoration: line-through; }
+  input[type="checkbox"] { width: 1.15rem; height: 1.15rem; margin-top: .15rem; accent-color: #2ea043; }
+  .title { font-weight: 600; }
+  .checkpoint { color: #8b949e; font-size: .9rem; margin-top: .15rem; }
+  a { color: #58a6ff; }
+  footer { color: #8b949e; font-size: .85rem; margin-top: 2rem; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Tiny Weather CLI</h1>
+  <p class="sub">Watch → Build → Break → Rebuild · <a href="https://www.youtube.com/watch?v=EXAMPLE">original video</a></p>
+
+  <div class="bar"><div id="fill"></div></div>
+  <p class="count" id="count"></p>
+
+  <ul id="steps">
+    <!-- Filled by scripts/scaffold_project.py from the plan. -->
+    <li data-id="step-1">
+      <input type="checkbox" id="cb-step-1">
+      <label for="cb-step-1">
+        <span class="title">Step 1: Project setup</span>
+        <div class="checkpoint">Checkpoint: `python3 starter/weather.py --help` prints usage with `city` and `--days`</div>
+      </label>
+    </li>
+    <li data-id="step-2">
+      <input type="checkbox" id="cb-step-2">
+      <label for="cb-step-2">
+        <span class="title">Step 2: Fetch and print the forecast</span>
+        <div class="checkpoint">Checkpoint: `python3 starter/weather.py Lisbon` prints 3 forecast lines</div>
+      </label>
+    </li>
+    <li data-id="step-3">
+      <input type="checkbox" id="cb-step-3">
+      <label for="cb-step-3">
+        <span class="title">Step 3: Friendly errors</span>
+        <div class="checkpoint">Checkpoint: Missing key or unknown city prints a clear one-line error and exits non-zero</div>
+      </label>
+    </li>
+    <li data-id="break-it">
+      <input type="checkbox" id="cb-break-it">
+      <label for="cb-break-it">
+        <span class="title">Break it</span>
+        <div class="checkpoint">Checkpoint: every break-it challenge diagnosed and fixed</div>
+      </label>
+    </li>
+    <li data-id="rebuild">
+      <input type="checkbox" id="cb-rebuild">
+      <label for="cb-rebuild">
+        <span class="title">Rebuild from memory</span>
+        <div class="checkpoint">Checkpoint: rebuilt without the video, hints noted</div>
+      </label>
+    </li>
+    <li data-id="quiz">
+      <input type="checkbox" id="cb-quiz">
+      <label for="cb-quiz">
+        <span class="title">Quiz + flashcards</span>
+        <div class="checkpoint">Checkpoint: quiz answered, flashcards imported into Anki</div>
+      </label>
+    </li>
+  </ul>
+
+  <footer>Progress is saved in this browser only (localStorage). Generated with Tube2Repo.</footer>
+</main>
+
+<script>
+  var KEY = "tube2repo-progress:" + location.pathname;
+  var items = Array.prototype.slice.call(document.querySelectorAll("#steps li"));
+  var saved = {};
+  try { saved = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) { saved = {}; }
+
+  function render() {
+    var done = 0;
+    items.forEach(function (li) {
+      var box = li.querySelector("input[type=checkbox]");
+      box.checked = !!saved[li.dataset.id];
+      li.classList.toggle("done", box.checked);
+      if (box.checked) done++;
+    });
+    document.getElementById("fill").style.width =
+      (items.length ? (done / items.length) * 100 : 0) + "%";
+    document.getElementById("count").textContent =
+      done + " of " + items.length + " done" + (done === items.length && items.length ? " — project complete 🎉" : "");
+  }
+
+  items.forEach(function (li) {
+    li.querySelector("input[type=checkbox]").addEventListener("change", function (event) {
+      saved[li.dataset.id] = event.target.checked;
+      try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) {}
+      render();
+    });
+  });
+
+  render();
+</script>
+</body>
+</html>
