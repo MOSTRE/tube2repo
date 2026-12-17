@@ -1,0 +1,15 @@
+WEBVTT
+Kind: captions
+Language: en
+
+00:00:00.000 --> 00:00:02.500
+Welcome back. Today we build a tiny CLI.
+
+00:00:02.500 --> 00:00:05.000
+First, create the project folder.
+
+00:00:05.000 --> 00:00:05.800
+First, create the project folder
+
+00:00:05.800 --> 00:00:09.250
+Then run <c>python3 weather.py --help</c> to check it works.
